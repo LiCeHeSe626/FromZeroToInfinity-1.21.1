@@ -2,6 +2,7 @@ package com.tangtaizong.from_zero_to_infinity.item;
 
 import com.tangtaizong.from_zero_to_infinity.FromZeroToInfinityMod;
 import com.tangtaizong.from_zero_to_infinity.ModToolTiers;
+import com.tangtaizong.from_zero_to_infinity.fluid.ModFluids;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
@@ -444,6 +445,8 @@ public class ModItems {
     public static final DeferredItem<Item>TIME_ALLOY_SHOVEL_COARSE_GRAIN=
             ITEMS.register("time_alloy_shovel_coarse_grain",() -> new Item(new Item.Properties()));
 
+    public static final DeferredItem<Item> LCL_BUCKET= ITEMS.register("lcl_bucket",
+            ()->new BucketItem(ModFluids.STILL_LCL.get(),new Item.Properties().stacksTo(1)));
     public static void register(IEventBus eventBus) {
     ITEMS.register(eventBus);
     }

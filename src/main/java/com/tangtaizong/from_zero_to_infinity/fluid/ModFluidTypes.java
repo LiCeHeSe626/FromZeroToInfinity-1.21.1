@@ -14,9 +14,9 @@ public class ModFluidTypes {
     public static final DeferredRegister<FluidType> FLUID_TYPES=
             DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, FromZeroToInfinityMod.MOD_ID);
     public static final ResourceLocation WATER_STILL_RL = ResourceLocation.parse("block/water_still");
-    public static final ResourceLocation WATER_FLOWING_RL = ResourceLocation.parse("block/water_flowing");
+    public static final ResourceLocation WATER_FLOWING_RL = ResourceLocation.parse("block/water_flow");
     public static final ResourceLocation WATER_OVERLAY_RL = ResourceLocation.parse("block/water_overlay");
-    public static final Supplier<FluidType> SWEAGE_FLUID_TYPE = FLUID_TYPES.register("sewage",
+    public static final Supplier<FluidType> LCL_FLUID_TYPE = FLUID_TYPES.register("lcl",
             ()-> new BaseFluidType((FluidType.Properties.create().density(15).viscosity(5)),
                     WATER_STILL_RL,WATER_FLOWING_RL,WATER_OVERLAY_RL,
                     0xFFFB8E47,

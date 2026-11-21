@@ -89,6 +89,9 @@
   "item.from_zero_to_infinity.starium_ingot": "星辰锭",
   "item.from_zero_to_infinity.transcendium_ingot": "超限锭",
 
+  "block.from_zero_to_infinity.lcl_fluid_block": "生命之水",
+  "item.from_zero_to_infinity.lcl_bucket": "生命之水桶",
+
   "item.from_zero_to_infinity.bronze_pickaxe": "青铜镐",
   "item.from_zero_to_infinity.bronze_sword": "青铜剑",
   "item.from_zero_to_infinity.bronze_axe": "青铜斧",

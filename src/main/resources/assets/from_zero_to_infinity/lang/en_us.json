@@ -90,7 +90,8 @@
   "item.from_zero_to_infinity.transcendium_ingot": "Transcendium Ingot",
 
 
-
+  "block.from_zero_to_infinity.lcl_fluid_block": "LCL",
+  "item.from_zero_to_infinity.lcl_bucket": "LCL Bucket",
 
   "item.from_zero_to_infinity.bronze_pickaxe": "Bronze Pickaxe",
   "item.from_zero_to_infinity.bronze_sword": "Bronze Sword",

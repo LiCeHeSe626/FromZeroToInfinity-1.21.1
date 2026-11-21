@@ -1,11 +1,14 @@
 package com.tangtaizong.from_zero_to_infinity.block;
 
 import com.tangtaizong.from_zero_to_infinity.FromZeroToInfinityMod;
+import com.tangtaizong.from_zero_to_infinity.fluid.ModFluids;
 import com.tangtaizong.from_zero_to_infinity.item.ModItems;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -87,6 +90,11 @@ public class ModBlocks {
     public static final DeferredBlock<Block> PBF_DISCHARGE_OUTLET=
             register("pbf_discharge_outlet",()->new PbfBlocks(BlockBehaviour.Properties.of().strength(0.6F,3.0F).noOcclusion()));
 
+    //fluid_blocks
+    public static final DeferredBlock<LiquidBlock> LCL_FLUID_BLOCK=
+            register("lcl_fluid_block",()->new LiquidBlock(ModFluids.STILL_LCL.get(),BlockBehaviour.Properties.of()
+                    .replaceable().strength(100F).liquid()
+                    .pushReaction(PushReaction.DESTROY).noCollission()));
     private static <T extends Block> void registerBlockItems(String name, DeferredBlock<T> block) {
         ModItems.ITEMS.register(name, ()->new BlockItem(block.get(),new Item.Properties()));
     }

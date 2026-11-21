@@ -5,17 +5,13 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 
-import java.util.Properties;
-
-public abstract class SewageFluid extends BaseFlowingFluid {
-    public SewageFluid(Properties properties) {
-        super(properties);
+public abstract class LCLFluid extends BaseFlowingFluid {
+    public LCLFluid() {
+        super(ModFluids.LCL_PROPERTIES);
     }
-    public static class Source extends SewageFluid {
+    public static class Source extends LCLFluid {
 
-        public Source(Properties properties) {
-            super(properties);
-        }
+
 
         @Override
         public boolean isSource(FluidState fluidState) {
@@ -27,10 +23,8 @@ public abstract class SewageFluid extends BaseFlowingFluid {
             return 8;
         }
     }
-    public static class Flowing extends SewageFluid {
-        public Flowing(Properties properties) {
-            super(properties);
-        }
+    public static class Flowing extends LCLFluid {
+
 
         @Override
         public boolean isSource(FluidState state) {

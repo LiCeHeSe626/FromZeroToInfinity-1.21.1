@@ -257,6 +257,15 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.TIME_UPGRADE_SMITHING_TEMPLATE);
 
                     }).build());
+    public  static final Supplier<CreativeModeTab>FZTI_BUCKETS=
+            CREATIVE_MOD_TABS.register("fzti_buckets",()->CreativeModeTab.builder()
+                    .icon(()->new ItemStack(ModItems.LCL_BUCKET.get()))
+                    .title(Component.translatable("itemGroup.fzti_buckets"))
+                    .displayItems((parameters,output)->{
+                        output.accept(ModItems.LCL_BUCKET);
+
+
+                    }).build());
     public  static  void  register(IEventBus eventBus) {
         CREATIVE_MOD_TABS.register(eventBus);
     }
