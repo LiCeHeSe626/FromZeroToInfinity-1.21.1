@@ -1,7 +1,7 @@
 package com.tangtaizong.from_zero_to_infinity.structure;
 
 import com.tangtaizong.from_zero_to_infinity.block.ModBlocks;
-import com.tangtaizong.from_zero_to_infinity.block.PbfBlocks;
+import com.tangtaizong.from_zero_to_infinity.block.PBFBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -56,13 +56,13 @@ public class PBF {
         return findStructure(level, corePos) != null;
     }
     private static boolean isFacingNorthOrSouth(net.minecraft.world.level.block.state.BlockState state) {
-        if (!state.hasProperty(PbfBlocks.FACING)) return false;
-        Direction facing = state.getValue(PbfBlocks.FACING);
+        if (!state.hasProperty(PBFBlocks.FACING)) return false;
+        Direction facing = state.getValue(PBFBlocks.FACING);
         return facing == Direction.NORTH || facing == Direction.SOUTH;
     }
     private static boolean isFacingEastOrWest(net.minecraft.world.level.block.state.BlockState state) {
-        if (!state.hasProperty(PbfBlocks.FACING)) return false;
-        Direction facing = state.getValue(PbfBlocks.FACING);
+        if (!state.hasProperty(PBFBlocks.FACING)) return false;
+        Direction facing = state.getValue(PBFBlocks.FACING);
         return facing == Direction.EAST || facing == Direction.WEST;
     }
 }

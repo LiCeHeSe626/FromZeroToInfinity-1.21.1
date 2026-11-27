@@ -14,8 +14,8 @@ public class ModZhCnLangProvider extends LanguageProvider {
     @Override
     protected void addTranslations() {
         //add(ModItems.TRITANIUM_INGOT.get(), "三钛锭");
-        add(ModItems.LCL_BUCKET.get(), "生命之水桶");
-        add(ModBlocks.LCL_FLUID_BLOCK.get(), "生命之水");
+        add(ModItems.BAUXITE.get(), "铝土矿");
+        add(ModItems.CRYOLITE.get(), "冰晶石");
 
 
 

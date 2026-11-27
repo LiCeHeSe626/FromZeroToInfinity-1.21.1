@@ -14,8 +14,10 @@ public class ModEnUsLangProvider extends LanguageProvider {
     @Override
     protected void addTranslations() {
         //add(ModItems.TRITANIUM_INGOT.get(), "Tritanium Ingot");
-        add(ModItems.LCL_BUCKET.get(), "LCL Bucket");
-        add(ModBlocks.LCL_FLUID_BLOCK.get(), "LCL");
+        add(ModItems.BAUXITE.get(), "Bauxite");
+        add(ModItems.CRYOLITE.get(), "Cryolite");
+
+
 
 
 

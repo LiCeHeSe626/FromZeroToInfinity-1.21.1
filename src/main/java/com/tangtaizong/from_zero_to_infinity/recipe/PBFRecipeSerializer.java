@@ -13,24 +13,28 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 public class PBFRecipeSerializer implements RecipeSerializer<PBFRecipe> {
 
     public static final MapCodec<PBFRecipe> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-            Ingredient.CODEC.listOf().fieldOf("inputs").forGetter(PBFRecipe::getInputs),
-            ItemStack.CODEC.fieldOf("solid_result").forGetter(PBFRecipe::getSolidResult),
-            Codec.INT.optionalFieldOf("processing_time", 200).forGetter(PBFRecipe::getProcessingTime),
-            Codec.INT.optionalFieldOf("min_temperature", 0).forGetter(PBFRecipe::getMinTemperature)
+            Ingredient.CODEC.listOf(1, 6).fieldOf("inputs").forGetter(PBFRecipe::getInputIngredients),
+            Ingredient.CODEC.fieldOf("fuel").forGetter(PBFRecipe::getFuel),
+            ItemStack.CODEC.fieldOf("result").forGetter(PBFRecipe::getResultItemRaw),
+            Codec.INT.fieldOf("processingTime").forGetter(PBFRecipe::getProcessingTime)
     ).apply(inst, PBFRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PBFRecipe> STREAM_CODEC =
             StreamCodec.composite(
-                    Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()), PBFRecipe::getInputs,
-                    ItemStack.STREAM_CODEC, PBFRecipe::getSolidResult,
+                    Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list(6)), PBFRecipe::getInputIngredients,
+                    Ingredient.CONTENTS_STREAM_CODEC, PBFRecipe::getFuel,
+                    ItemStack.STREAM_CODEC, PBFRecipe::getResultItemRaw,
                     ByteBufCodecs.VAR_INT, PBFRecipe::getProcessingTime,
-                    ByteBufCodecs.VAR_INT, PBFRecipe::getMinTemperature,
                     PBFRecipe::new
             );
 
     @Override
-    public MapCodec<PBFRecipe> codec() { return CODEC; }
+    public MapCodec<PBFRecipe> codec() {
+        return CODEC;
+    }
 
     @Override
-    public StreamCodec<RegistryFriendlyByteBuf, PBFRecipe> streamCodec() { return STREAM_CODEC; }
+    public StreamCodec<RegistryFriendlyByteBuf, PBFRecipe> streamCodec() {
+        return STREAM_CODEC;
+    }
 }

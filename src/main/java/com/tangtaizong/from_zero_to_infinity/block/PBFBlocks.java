@@ -1,18 +1,16 @@
 package com.tangtaizong.from_zero_to_infinity.block;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-public class PbfBlocks extends Block implements IFacingBlock
+public class PBFBlocks extends Block implements IFacingBlock
 {
-    public PbfBlocks(Properties properties)
+    public PBFBlocks(Properties properties)
     {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));

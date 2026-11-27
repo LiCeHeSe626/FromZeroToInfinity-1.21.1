@@ -14,7 +14,8 @@ public class ModItemModelsProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         //basicItem(ModItems.ADAMANTIUM_INGOT.get());
-        basicItem(ModItems.LCL_BUCKET.get());
+        basicItem(ModItems.BAUXITE.get());
+        basicItem(ModItems.CRYOLITE.get());
 
 
 

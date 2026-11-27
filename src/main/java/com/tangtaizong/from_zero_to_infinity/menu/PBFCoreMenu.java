@@ -1,138 +1,94 @@
 package com.tangtaizong.from_zero_to_infinity.menu;
 
-import com.tangtaizong.from_zero_to_infinity.blockentity.PBFCoreBlockEntity;
+import com.tangtaizong.from_zero_to_infinity.block.ModBlocks;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
-import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class PBFCoreMenu extends AbstractContainerMenu {
 
+    public static final int INPUT_COUNT = 6;
+    public static final int SLOT_OUTPUT = 6;
+    public static final int SLOT_FUEL = 7;
+
+    private final IItemHandler handler;
     private final ContainerLevelAccess access;
 
-    private final DataSlot progressSlot;
-    private final DataSlot maxProgressSlot;
-    private final DataSlot burnTimeSlot;
-    private final DataSlot burnDurationSlot;
-
+    // 客户端构造器
     public PBFCoreMenu(int containerId, Inventory playerInv) {
-        this(containerId, playerInv, new ItemStackHandler(PBFCoreBlockEntity.TOTAL_SLOTS),
-                ContainerLevelAccess.NULL, null);
+        this(containerId, playerInv, new ItemStackHandler(8), ContainerLevelAccess.NULL);
     }
 
-    public PBFCoreMenu(int containerId, Inventory playerInv,
-                       IItemHandler dataInventory,
-                       ContainerLevelAccess access,
-                       PBFCoreBlockEntity core) {
+    // 服务端构造器
+    public PBFCoreMenu(int containerId, Inventory playerInv, IItemHandler handler, ContainerLevelAccess access) {
         super(ModMenus.PBF_CORE.get(), containerId);
+        this.handler = handler;
         this.access = access;
 
-        for (int i = 0; i < PBFCoreBlockEntity.INPUT_COUNT; i++) {
-            int row = i / 3;
-            int col = i % 3;
-            this.addSlot(new SlotItemHandler(dataInventory,
-                    PBFCoreBlockEntity.INPUT_START + i,
-                    26 + col * 18, 17 + row * 18));
+        // 6 输入槽
+        for (int i = 0; i < INPUT_COUNT; i++) {
+            this.addSlot(new SlotItemHandler(handler, i, 26 + i * 18, 20));
         }
-
-        this.addSlot(new SlotItemHandler(dataInventory,
-                PBFCoreBlockEntity.FUEL_SLOT, 26, 71) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return AbstractFurnaceBlockEntity.getFuel().containsKey(stack.getItem());
-            }
-        });
-
-        this.addSlot(new SlotItemHandler(dataInventory,
-                PBFCoreBlockEntity.SOLID_OUTPUT, 134, 44) {
+        // 输出槽
+        this.addSlot(new SlotItemHandler(handler, SLOT_OUTPUT, 134, 56) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         });
+        // 燃料槽
+        this.addSlot(new SlotItemHandler(handler, SLOT_FUEL, 26, 56));
 
-        for (int row = 0; row < 3; row++)
-            for (int col = 0; col < 9; col++)
-                this.addSlot(new Slot(playerInv, col + row * 9 + 9,
-                        8 + col * 18, 84 + row * 18));
-
-        for (int col = 0; col < 9; col++)
-            this.addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
-
-        if (core != null) {
-            this.progressSlot = slot(core::getProgress);
-            this.maxProgressSlot = slot(core::getMaxProgress);
-            this.burnTimeSlot = slot(core::getBurnTime);
-            this.burnDurationSlot = slot(core::getBurnDuration);
-        } else {
-            this.progressSlot = DataSlot.standalone();
-            this.maxProgressSlot = DataSlot.standalone();
-            this.burnTimeSlot = DataSlot.standalone();
-            this.burnDurationSlot = DataSlot.standalone();
+        // 玩家背包
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                this.addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+            }
         }
-        this.addDataSlot(progressSlot);
-        this.addDataSlot(maxProgressSlot);
-        this.addDataSlot(burnTimeSlot);
-        this.addDataSlot(burnDurationSlot);
-    }
-
-    private static DataSlot slot(java.util.function.IntSupplier getter) {
-        return new DataSlot() {
-            @Override public int get() { return getter.getAsInt(); }
-            @Override public void set(int value) { }
-        };
+        // 快捷栏
+        for (int col = 0; col < 9; col++) {
+            this.addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
+        }
     }
 
     @Override
     public boolean stillValid(Player player) {
-        return AbstractContainerMenu.stillValid(this.access, player,
-                com.tangtaizong.from_zero_to_infinity.block.ModBlocks.PBF_CORE.get());
+        return AbstractContainerMenu.stillValid(this.access, player, ModBlocks.PBF_CORE.get());
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        ItemStack quickMovedStack = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
+        if (slot == null || !slot.hasItem()) return ItemStack.EMPTY;
 
-        if (slot != null && slot.hasItem()) {
-            ItemStack rawStack = slot.getItem();
-            quickMovedStack = rawStack.copy();
+        ItemStack raw = slot.getItem();
+        ItemStack copy = raw.copy();
 
-            if (index == 7) {
-                if (!this.moveItemStackTo(rawStack, 8, 44, true)) return ItemStack.EMPTY;
-                slot.onQuickCraft(rawStack, quickMovedStack);
-            } else if (index >= 0 && index <= 6) {
-                if (!this.moveItemStackTo(rawStack, 8, 44, true)) return ItemStack.EMPTY;
-            } else {
-                boolean moved = false;
-                if (AbstractFurnaceBlockEntity.getFuel().containsKey(rawStack.getItem())) {
-                    moved = this.moveItemStackTo(rawStack, 6, 7, false);
-                }
-                if (!moved) {
-                    moved = this.moveItemStackTo(rawStack, 0, 6, false);
-                }
-                if (!moved) {
-                    if (index < 35) {
-                        if (!this.moveItemStackTo(rawStack, 35, 44, false)) return ItemStack.EMPTY;
-                    } else {
-                        if (!this.moveItemStackTo(rawStack, 8, 35, false)) return ItemStack.EMPTY;
-                    }
-                }
+        if (index == SLOT_OUTPUT) {
+            if (!this.moveItemStackTo(raw, 8, 44, true)) return ItemStack.EMPTY;
+            slot.onQuickCraft(raw, copy);
+        } else if (index >= 8 && index < 44) {
+            if (this.isFuel(raw) && this.handler.getStackInSlot(SLOT_FUEL).isEmpty()) {
+                if (!this.moveItemStackTo(raw, SLOT_FUEL, SLOT_FUEL + 1, false)) return ItemStack.EMPTY;
+            } else if (!this.moveItemStackTo(raw, 0, INPUT_COUNT, false)) {
+                return ItemStack.EMPTY;
             }
-
-            if (rawStack.isEmpty()) slot.set(ItemStack.EMPTY);
-            else slot.setChanged();
-            slot.onTake(player, rawStack);
+        } else if (index < INPUT_COUNT || index == SLOT_FUEL) {
+            if (!this.moveItemStackTo(raw, 8, 44, false)) return ItemStack.EMPTY;
         }
-        return quickMovedStack;
+
+        if (raw.isEmpty()) slot.set(ItemStack.EMPTY);
+        else slot.setChanged();
+
+        slot.onTake(player, raw);
+        return copy;
     }
 
-    public int getProgress() { return progressSlot.get(); }
-    public int getMaxProgress() { return maxProgressSlot.get(); }
-    public int getBurnTime() { return burnTimeSlot.get(); }
-    public int getBurnDuration() { return burnDurationSlot.get(); }
+    private boolean isFuel(ItemStack stack) {
+        return stack.getItem() == Items.COAL || stack.getItem() == Items.CHARCOAL;
+    }
 }

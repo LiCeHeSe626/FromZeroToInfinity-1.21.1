@@ -16,7 +16,8 @@ public class ModBlockStatesProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
-        simpleBlockWithoutBlockModel(ModBlocks.LCL_FLUID_BLOCK);
+
+
     }
 
     private <T extends Block> void simpleBlockWithoutBlockModel(DeferredBlock<T> block) {

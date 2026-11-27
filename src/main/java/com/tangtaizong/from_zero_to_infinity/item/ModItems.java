@@ -18,6 +18,8 @@ public class ModItems {
 
     public static final DeferredItem<Item> TIN_INGOT=
             ITEMS.register("tin_ingot",() -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> SULFUR_INGOT=
+            ITEMS.register("sulfur_ingot",() -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> ALUMINIUM_INGOT=
             ITEMS.register("aluminium_ingot",() -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> SILVER_INGOT=
@@ -256,6 +258,10 @@ public class ModItems {
             ITEMS.register("raw_rhodium",() -> new Item(new Item.Properties()));
     public static final DeferredItem<Item>RAW_RUTHENIUM=
             ITEMS.register("raw_ruthenium",() -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item>CRYOLITE=
+            ITEMS.register("cryolite",() -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item>BAUXITE=
+            ITEMS.register("bauxite",() -> new Item(new Item.Properties()));
 
 
 

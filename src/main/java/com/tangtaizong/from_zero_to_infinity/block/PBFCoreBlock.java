@@ -23,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 public class PBFCoreBlock extends BaseEntityBlock {
 
     public PBFCoreBlock(Properties props) { super(props); }
+
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
         return null;
@@ -46,17 +47,14 @@ public class PBFCoreBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
 
-        // 服务端：检测结构
         if (PBF.isFormed(level, pos)) {
-            // 成型：打开 GUI
             if (player instanceof ServerPlayer sp) {
                 sp.openMenu(state.getMenuProvider(level, pos));
             }
         } else {
-            // 未成型：提示消息
             player.displayClientMessage(
                     Component.translatable("message.from_zero_to_infinity.pbf_not_formed"),
-                    true);  // true = 显示在快捷栏上方
+                    true);
         }
         return InteractionResult.CONSUME;
     }
@@ -68,8 +66,10 @@ public class PBFCoreBlock extends BaseEntityBlock {
         if (!(be instanceof PBFCoreBlockEntity core)) return null;
         return new SimpleMenuProvider(
                 (containerId, playerInv, player) -> new PBFCoreMenu(
-                        containerId, playerInv, core.inventory,
-                        ContainerLevelAccess.create(level, pos), core),
+                        containerId, playerInv,
+                        core.getInventory(),                       // 原 core.inventory（private，编译失败）
+                        ContainerLevelAccess.create(level, pos)
+                ),                                                  // 原第 5 个参数 core 已删除
                 Component.translatable("menu.from_zero_to_infinity.pbf_core"));
     }
 }

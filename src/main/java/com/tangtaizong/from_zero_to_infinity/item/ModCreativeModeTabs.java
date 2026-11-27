@@ -28,6 +28,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.SODIUM_INGOT);//11
                         output.accept(ModItems.MAGNESIUM_INGOT);//12
                         output.accept(ModItems.ALUMINIUM_INGOT);//13
+                        output.accept(ModItems.SULFUR_INGOT);//16
                         output.accept(ModItems.ARGON_INGOT);//18
                         output.accept(ModItems.POTASSIUM_INGOT);//19
                         output.accept(ModItems.CALCIUM_INGOT);//20
@@ -188,6 +189,8 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.RAW_RHODIUM);
                         output.accept(ModItems.RAW_SILVER);
                         output.accept(ModItems.WOLFRAMITE);
+                        output.accept(ModItems.BAUXITE);
+                        output.accept(ModItems.CRYOLITE);
                     }).build());
     public  static final Supplier<CreativeModeTab>FZTI_TOOLS=
             CREATIVE_MOD_TABS.register("fzti_tools",()->CreativeModeTab.builder()

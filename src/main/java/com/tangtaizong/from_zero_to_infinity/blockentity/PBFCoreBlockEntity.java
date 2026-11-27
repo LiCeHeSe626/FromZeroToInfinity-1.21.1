@@ -1,189 +1,181 @@
 package com.tangtaizong.from_zero_to_infinity.blockentity;
 
 import com.tangtaizong.from_zero_to_infinity.recipe.ModRecipes;
+import com.tangtaizong.from_zero_to_infinity.recipe.PBFRecipe;
 import com.tangtaizong.from_zero_to_infinity.recipe.PBFRecipeInput;
+import com.tangtaizong.from_zero_to_infinity.structure.PBF;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Optional;
 
 public class PBFCoreBlockEntity extends BlockEntity {
 
-    public static final int INPUT_START = 0;
-    public static final int INPUT_COUNT = 6;
-    public static final int FUEL_SLOT = 6;
-    public static final int SOLID_OUTPUT = 7;
-    public static final int TOTAL_SLOTS = 8;
-
-    public record FuelData(int burnTime, int maxTemperature) {}
-
-    private static final Map<net.minecraft.world.item.Item, FuelData> FUEL_DATA = new HashMap<>();
-
-    static {
-        FUEL_DATA.put(Items.COAL,         new FuelData(1600, 800));
-        FUEL_DATA.put(Items.CHARCOAL,     new FuelData(1600, 800));
-        FUEL_DATA.put(Items.COAL_BLOCK,   new FuelData(16000, 900));
-        FUEL_DATA.put(Items.BLAZE_POWDER, new FuelData(1200, 1000));
-        FUEL_DATA.put(Items.BLAZE_ROD,    new FuelData(2400, 1000));
-        FUEL_DATA.put(Items.LAVA_BUCKET,  new FuelData(20000, 1300));
-    }
-
-    public static FuelData getFuelData(ItemStack stack) {
-        return FUEL_DATA.get(stack.getItem());
-    }
-
-    public final ItemStackHandler inventory = new ItemStackHandler(TOTAL_SLOTS) {
+    private final ItemStackHandler inventory = new ItemStackHandler(8) {
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
         }
     };
 
-    private int progress = 0;
-    private int maxProgress = 0;
-    private int burnTime = 0;
-    private int burnDuration = 0;
-    private int temperature = 0;
-    private int currentMaxTemp = 0;
+    private boolean formed;
+    private int progress;
+    private int maxProgress;
 
     public PBFCoreBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.PBF_CORE.get(), pos, state);
+        super(ModBlockEntities.PBF_CORE.get(), pos, state);   // 原 PBFBlockEntities.PBF_CORE.get()
     }
 
-    public void tick() {
-        if (level == null || level.isClientSide()) return;
+    public IItemHandler getInventory() { return inventory; }
+    public boolean isFormed() { return formed; }
+    public int getProgress() { return progress; }
+    public int getMaxProgress() { return maxProgress; }
 
-        // 1. 消耗燃料
-        if (burnTime <= 0) {
-            ItemStack fuel = inventory.getStackInSlot(FUEL_SLOT);
-            FuelData data = getFuelData(fuel);
-            if (data != null) {
-                burnTime = data.burnTime();
-                burnDuration = data.burnTime();
-                currentMaxTemp = data.maxTemperature();
-                fuel.shrink(1);
-                setChanged();
-            } else {
-                currentMaxTemp = 0;
-            }
+    public static void serverTick(Level level, BlockPos pos, BlockState state, PBFCoreBlockEntity be) {
+        boolean wasFormed = be.formed;
+        be.formed = PBF.isFormed(level, pos);
+        if (wasFormed != be.formed) {
+            be.setChangedAndSync();
         }
-        if (burnTime > 0) {
-            burnTime--;
+        if (!be.formed) {
+            be.resetProgress();
+            return;
         }
 
-        // 2. 温度逻辑
-        if (burnTime > 0 && currentMaxTemp > 0) {
-            if (temperature < currentMaxTemp) {
-                temperature = Math.min(currentMaxTemp, temperature + 2);
-            }
-        } else {
-            if (temperature > 0) {
-                temperature = Math.max(0, temperature - 1);
-            }
-        }
+        RecipeManager recipes = level.getRecipeManager();
+        PBFRecipeInput input = new PBFRecipeInput(
+                be.inventory.getStackInSlot(0),
+                be.inventory.getStackInSlot(1),
+                be.inventory.getStackInSlot(2),
+                be.inventory.getStackInSlot(3),
+                be.inventory.getStackInSlot(4),
+                be.inventory.getStackInSlot(5),
+                be.inventory.getStackInSlot(7)
+        );
 
-        // 3. 配方匹配
-        ItemStack[] inputs = new ItemStack[INPUT_COUNT];
-        for (int i = 0; i < INPUT_COUNT; i++) {
-            inputs[i] = inventory.getStackInSlot(INPUT_START + i);
-        }
-
-        PBFRecipeInput recipeInput = new PBFRecipeInput(inputs, temperature);
-        var optional = level.getRecipeManager()
-                .getRecipeFor(ModRecipes.PBF_TYPE.get(), recipeInput, level);
+        Optional<RecipeHolder<PBFRecipe>> optional =
+                recipes.getRecipeFor(ModRecipes.PBF_TYPE.get(), input, level);
 
         if (optional.isEmpty()) {
-            resetProgress();
+            be.resetProgress();
             return;
         }
 
-        var recipe = optional.get().value();
-        int needed = recipe.getProcessingTime();
-        ItemStack solidResult = recipe.getSolidResult();
+        PBFRecipe recipe = optional.get().value();
 
-        if (!canOutput(SOLID_OUTPUT, solidResult)) {
-            resetProgress();
+        if (optional.isEmpty()) {
+            be.resetProgress();
             return;
         }
 
-        if (maxProgress != needed) {
-            progress = 0;
-            maxProgress = needed;
-            setChanged();
-        }
 
-        progress++;
+        ItemStack result = recipe.assemble(input, level.registryAccess());
 
-        if (progress >= maxProgress) {
-            for (int i = 0; i < INPUT_COUNT; i++) {
-                inventory.extractItem(INPUT_START + i, 1, false);
+        ItemStack outputSlot = be.inventory.getStackInSlot(6);
+        if (!outputSlot.isEmpty()) {
+            if (!ItemStack.isSameItemSameComponents(outputSlot, result)) {
+                be.resetProgress();
+                return;
             }
-            insertOrGrow(SOLID_OUTPUT, solidResult);
-            progress = 0;
-            setChanged();
+            if (outputSlot.getCount() + result.getCount() > outputSlot.getMaxStackSize()) {
+                be.resetProgress();
+                return;
+            }
         }
-    }
 
-    private boolean canOutput(int slot, ItemStack result) {
-        if (result.isEmpty()) return true;
-        ItemStack out = inventory.getStackInSlot(slot);
-        return out.isEmpty()
-                || (ItemStack.isSameItemSameComponents(out, result)
-                && out.getCount() + result.getCount() <= out.getMaxStackSize());
-    }
+        if (be.maxProgress != recipe.getProcessingTime()) {
+            be.progress = 0;
+            be.maxProgress = recipe.getProcessingTime();
+            be.setChangedAndSync();
+        }
 
-    private void insertOrGrow(int slot, ItemStack result) {
-        if (result.isEmpty()) return;
-        ItemStack out = inventory.getStackInSlot(slot);
-        if (out.isEmpty()) {
-            inventory.insertItem(slot, result.copy(), false);
+        be.progress++;
+        if (be.progress % 20 == 0) {
+            be.setChangedAndSync();
+        }
+
+        if (be.progress < be.maxProgress) {
+            be.setChanged();
+            return;
+        }
+
+        int usedInputs = recipe.getInputIngredients().size();
+        for (int i = 0; i < usedInputs; i++) {
+            be.inventory.extractItem(i, 1, false);
+        }
+        be.inventory.extractItem(7, 1, false);
+
+        if (outputSlot.isEmpty()) {
+            be.inventory.setStackInSlot(6, result);
         } else {
-            out.grow(result.getCount());
+            outputSlot.grow(result.getCount());
+            be.inventory.setStackInSlot(6, outputSlot);
         }
+
+        be.progress = 0;
+        be.maxProgress = 0;
+        be.setChangedAndSync();
     }
 
     private void resetProgress() {
-        if (progress != 0) {
-            progress = 0;
-            setChanged();
+        if (this.progress != 0 || this.maxProgress != 0) {
+            this.progress = 0;
+            this.maxProgress = 0;
+            this.setChangedAndSync();
         }
-        maxProgress = 0;
     }
 
-    public int getProgress() { return progress; }
-    public int getMaxProgress() { return maxProgress; }
-    public int getBurnTime() { return burnTime; }
-    public int getBurnDuration() { return burnDuration; }
-    public int getTemperature() { return temperature; }
+    private void setChangedAndSync() {
+        this.setChanged();
+        if (this.level != null) {
+            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(),
+                    this.getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("inventory", inventory.serializeNBT(registries));
-        tag.putInt("progress", progress);
-        tag.putInt("maxProgress", maxProgress);
-        tag.putInt("burnTime", burnTime);
-        tag.putInt("burnDuration", burnDuration);
-        tag.putInt("temperature", temperature);
-        tag.putInt("currentMaxTemp", currentMaxTemp);
+        tag.putBoolean("Formed", this.formed);
+        tag.putInt("Progress", this.progress);
+        tag.putInt("MaxProgress", this.maxProgress);
+        tag.put("Inventory", this.inventory.serializeNBT(registries));
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        inventory.deserializeNBT(registries, tag.getCompound("inventory"));
-        progress = tag.getInt("progress");
-        maxProgress = tag.getInt("maxProgress");
-        burnTime = tag.getInt("burnTime");
-        burnDuration = tag.getInt("burnDuration");
-        temperature = tag.getInt("temperature");
-        currentMaxTemp = tag.getInt("currentMaxTemp");
+        this.formed = tag.getBoolean("Formed");
+        this.progress = tag.getInt("Progress");
+        this.maxProgress = tag.getInt("MaxProgress");
+        this.inventory.deserializeNBT(registries, tag.getCompound("Inventory"));
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("Progress", this.progress);
+        tag.putInt("MaxProgress", this.maxProgress);
+        tag.putBoolean("Formed", this.formed);
+        return tag;
     }
 }

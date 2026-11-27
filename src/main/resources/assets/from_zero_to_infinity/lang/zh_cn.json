@@ -88,6 +88,7 @@
   "item.from_zero_to_infinity.endium_ingot": "终末锭",
   "item.from_zero_to_infinity.starium_ingot": "星辰锭",
   "item.from_zero_to_infinity.transcendium_ingot": "超限锭",
+  "item.from_zero_to_infinity.sulfur_ingot": "硫锭",
 
   "block.from_zero_to_infinity.lcl_fluid_block": "生命之水",
   "item.from_zero_to_infinity.lcl_bucket": "生命之水桶",
@@ -170,6 +171,8 @@
   "item.from_zero_to_infinity.raw_silver": "粗银",
   "item.from_zero_to_infinity.scheelite": "白钨矿",
   "item.from_zero_to_infinity.wolframite": "黑钨矿",
+  "item.from_zero_to_infinity.bauxite": "铝土矿",
+  "item.from_zero_to_infinity.cryolite": "冰晶石",
 
 
   "block.from_zero_to_infinity.cassiterite_ore": "锡石矿石",
@@ -209,6 +212,7 @@
   "itemGroup.fzti_ores": "从零到无穷大：矿石",
   "itemGroup.fzti_tools": "从零到无穷大：工具",
   "itemGroup.fzti_templates": "从零到无穷大：模版",
+  "itemGroup.fzti_buckets": "从零到无穷大：桶",
 
 
 

@@ -88,6 +88,7 @@
   "item.from_zero_to_infinity.endium_ingot": "Endium Ingot",
   "item.from_zero_to_infinity.starium_ingot": "Starium Ingot",
   "item.from_zero_to_infinity.transcendium_ingot": "Transcendium Ingot",
+  "item.from_zero_to_infinity.sulfur_ingot": "Sulfur Ingot",
 
 
   "block.from_zero_to_infinity.lcl_fluid_block": "LCL",
@@ -165,7 +166,8 @@
 
   "item.from_zero_to_infinity.scheelite": "Scheelite",
   "item.from_zero_to_infinity.wolframite": "Wolframite",
-
+  "item.from_zero_to_infinity.bauxite": "Bauxite",
+  "item.from_zero_to_infinity.cryolite": "Cryolite",
 
 
   "block.from_zero_to_infinity.cassiterite_ore": "Cassiterite Ore",
@@ -215,6 +217,7 @@
   "itemGroup.fzti_ores": "FZTI Ores",
   "itemGroup.fzti_tools": "FZTI Tools",
   "itemGroup.fzti_templates": "FZTI Templates",
+  "itemGroup.fzti_buckets": "FZTI Buckets",
 
 
 
