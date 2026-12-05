@@ -108,7 +108,10 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.POLLUTED_LCL_INGOT);
                         output.accept(ModItems.BRILLIANT_LCL_INGOT);
                         output.accept(ModItems.SOLIDIFIED_LCL_INGOT);
-                        //SPECIAL ALLOY
+                        output.accept(ModItems.YP_ALLOY_INGOT);
+                        output.accept(ModItems.EARTHCORE_CRYSTAL);
+                        output.accept(ModItems.FROSTDEW_CRYSTAL);
+                        output.accept(ModItems.VOID_CRYSTAL);
                         output.accept(ModItems.TIME_ALLOY_INGOT);
                         output.accept(ModItems.SPACE_ALLOY_INGOT);
                         output.accept(ModItems.MASS_ALLOY_INGOT);
@@ -120,7 +123,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.TIMESPACE_INGOT);
                         output.accept(ModItems.FOREVER_INGOT);
                         output.accept(ModItems.ENTROPY_INGOT);
-                        output.accept(ModItems.YP_ALLOY_INGOT);
+
 
 
 

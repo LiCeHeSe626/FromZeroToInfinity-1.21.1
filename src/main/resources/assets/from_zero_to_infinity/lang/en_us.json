@@ -169,6 +169,10 @@
   "item.from_zero_to_infinity.bauxite": "Bauxite",
   "item.from_zero_to_infinity.cryolite": "Cryolite",
 
+  "item.from_zero_to_infinity.earthcore_crystal": "Earthcore Crystal",
+  "item.from_zero_to_infinity.frostdew_crystal": "Frostdew Crystal",
+  "item.from_zero_to_infinity.void_crystal": "Void Crystal",
+
 
   "block.from_zero_to_infinity.cassiterite_ore": "Cassiterite Ore",
   "block.from_zero_to_infinity.deepslate_cassiterite_ore": "Deepslate Cassiterite Ore",
@@ -364,5 +368,8 @@
   "tooltip.from_zero_to_infinity.comet_silver_ingot.desc": "A∅",
   "tooltip.from_zero_to_infinity.starium_ingot.desc": "St",
   "tooltip.from_zero_to_infinity.endium_ingot.desc": "Ed",
-  "tooltip.from_zero_to_infinity.transcendium_ingot.desc": "Tn"
+  "tooltip.from_zero_to_infinity.transcendium_ingot.desc": "Tn",
+  "tooltip.from_zero_to_infinity.earthcore_crystal.desc": "Ec",
+  "tooltip.from_zero_to_infinity.frostdew_crystal.desc": "Fd",
+  "tooltip.from_zero_to_infinity.void_crystal.desc": "Vc"
 }

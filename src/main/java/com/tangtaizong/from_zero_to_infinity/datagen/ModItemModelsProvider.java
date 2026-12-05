@@ -14,8 +14,9 @@ public class ModItemModelsProvider extends ItemModelProvider {
     @Override
     protected void registerModels() {
         //basicItem(ModItems.ADAMANTIUM_INGOT.get());
-        basicItem(ModItems.BAUXITE.get());
-        basicItem(ModItems.CRYOLITE.get());
+        basicItem(ModItems.EARTHCORE_CRYSTAL.get());
+        basicItem(ModItems.FROSTDEW_CRYSTAL.get());
+        basicItem(ModItems.VOID_CRYSTAL.get());
 
 
 

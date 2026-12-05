@@ -272,6 +272,15 @@ public class TooltipEventHandler {
         if (stack.getItem() == ModItems.TRANSCENDIUM_INGOT.get()) {
             event.getToolTip().add(Component.translatable("tooltip.from_zero_to_infinity.transcendium_ingot.desc"));
         }
+        if (stack.getItem() == ModItems.EARTHCORE_CRYSTAL.get()) {
+            event.getToolTip().add(Component.translatable("tooltip.from_zero_to_infinity.earthcore_crystal.desc"));
+        }
+        if (stack.getItem() == ModItems.FROSTDEW_CRYSTAL.get()) {
+            event.getToolTip().add(Component.translatable("tooltip.from_zero_to_infinity.frostdew_crystal.desc"));
+        }
+        if (stack.getItem() == ModItems.VOID_CRYSTAL.get()) {
+            event.getToolTip().add(Component.translatable("tooltip.from_zero_to_infinity.void_crystal.desc"));
+        }
 
 
 

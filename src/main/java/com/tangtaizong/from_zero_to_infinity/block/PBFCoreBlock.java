@@ -7,11 +7,10 @@ import com.tangtaizong.from_zero_to_infinity.structure.PBF;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -41,22 +40,18 @@ public class PBFCoreBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                            Player player, BlockHitResult hit) {
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
-        }
+    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                           Player player, InteractionHand hand, BlockHitResult hitResult) {
 
-        if (PBF.isFormed(level, pos)) {
-            if (player instanceof ServerPlayer sp) {
+        if (!level.isClientSide && player instanceof ServerPlayer sp) {
+            if (PBF.isFormed(level, pos)) {
                 sp.openMenu(state.getMenuProvider(level, pos));
+            } else {
+                sp.displayClientMessage(
+                        Component.translatable("message.from_zero_to_infinity.pbf_not_formed"), true);
             }
-        } else {
-            player.displayClientMessage(
-                    Component.translatable("message.from_zero_to_infinity.pbf_not_formed"),
-                    true);
         }
-        return InteractionResult.CONSUME;
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Nullable
@@ -67,9 +62,9 @@ public class PBFCoreBlock extends BaseEntityBlock {
         return new SimpleMenuProvider(
                 (containerId, playerInv, player) -> new PBFCoreMenu(
                         containerId, playerInv,
-                        core.getInventory(),                       // 原 core.inventory（private，编译失败）
+                        core.getInventory(),
                         ContainerLevelAccess.create(level, pos)
-                ),                                                  // 原第 5 个参数 core 已删除
+                ),
                 Component.translatable("menu.from_zero_to_infinity.pbf_core"));
     }
 }

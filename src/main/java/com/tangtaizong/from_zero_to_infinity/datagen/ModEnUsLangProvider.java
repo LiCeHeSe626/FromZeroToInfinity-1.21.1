@@ -14,8 +14,9 @@ public class ModEnUsLangProvider extends LanguageProvider {
     @Override
     protected void addTranslations() {
         //add(ModItems.TRITANIUM_INGOT.get(), "Tritanium Ingot");
-        add(ModItems.BAUXITE.get(), "Bauxite");
-        add(ModItems.CRYOLITE.get(), "Cryolite");
+        add(ModItems.EARTHCORE_CRYSTAL.get(), "Earthcore Crystal");
+        add(ModItems.FROSTDEW_CRYSTAL.get(), "Frostdew Crystal");
+        add(ModItems.VOID_CRYSTAL.get(), "Void Crystal");
 
 
 

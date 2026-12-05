@@ -264,6 +264,14 @@ public class ModItems {
             ITEMS.register("bauxite",() -> new Item(new Item.Properties()));
 
 
+    public static final DeferredItem<Item>EARTHCORE_CRYSTAL=
+            ITEMS.register("earthcore_crystal",() -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item>FROSTDEW_CRYSTAL=
+            ITEMS.register("frostdew_crystal",() -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item>VOID_CRYSTAL=
+            ITEMS.register("void_crystal",() -> new Item(new Item.Properties()));
+
+
 
 
 
